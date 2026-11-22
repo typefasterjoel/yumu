@@ -9,6 +9,7 @@ function HomeSection({ section }: { section: HomeSectionData }) {
   return (
     <Shelf
       title={section.title}
+      ledge={false}
       layoutClassName="grid grid-flow-col auto-cols-[min(24rem,85%)] gap-x-2 gap-y-1"
       layoutStyle={{ gridTemplateRows: `repeat(${section.rowsPerColumn}, auto)` }}
     >

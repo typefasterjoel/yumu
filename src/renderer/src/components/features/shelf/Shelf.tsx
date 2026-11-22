@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 
 const SCROLL_STEP = 0.8
+const FADE = "2rem"
 
 function useScrollEdges() {
   const ref = useRef<HTMLUListElement>(null)
@@ -44,17 +45,41 @@ function useScrollEdges() {
   return { ref, update, scrollBy, ...edges }
 }
 
+function Ledge({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <div aria-hidden style={style} className={cn("pointer-events-none relative", className)}>
+      <div className="shelf-top mx-1 h-3 rounded-t-md" />
+      <div className="shelf-front h-4 rounded-b-lg" />
+    </div>
+  )
+}
+
 type ShelfProps = {
   title: string
   action?: ReactNode
   /** How the items are laid out inside the scrolling list, e.g. a flex row or a grid of columns. */
   layoutClassName: string
   layoutStyle?: CSSProperties
+  ledgeTop?: string
+  ledge?: boolean
   children: ReactNode
 }
 
-function Shelf({ title, action, layoutClassName, layoutStyle, children }: ShelfProps) {
+function Shelf({
+  title,
+  action,
+  layoutClassName,
+  layoutStyle,
+  ledgeTop,
+  ledge = true,
+  children
+}: ShelfProps) {
   const { ref, update, scrollBy, canScroll, atStart, atEnd } = useScrollEdges()
+  const fadeStart = canScroll && !atStart ? FADE : "0px"
+  const fadeEnd = canScroll && !atEnd ? FADE : "0px"
+  const mask = ledgeTop
+    ? `linear-gradient(to right, transparent, #000 ${fadeStart}, #000 calc(100% - ${fadeEnd}), transparent)`
+    : undefined
 
   return (
     <section className="flex flex-col gap-2">
@@ -84,14 +109,22 @@ function Shelf({ title, action, layoutClassName, layoutStyle, children }: ShelfP
           </div>
         </div>
       </div>
-      <ul
-        ref={ref}
-        onScroll={update}
-        style={layoutStyle}
-        className={cn("m-0 list-none overflow-x-auto p-0 pb-2", layoutClassName)}
-      >
-        {children}
-      </ul>
+      <div className="relative">
+        {ledgeTop && <Ledge className="absolute inset-x-0" style={{ top: ledgeTop }} />}
+        <ul
+          ref={ref}
+          onScroll={update}
+          style={{ ...layoutStyle, maskImage: mask, WebkitMaskImage: mask }}
+          className={cn(
+            "relative m-0 list-none overflow-x-auto p-0 pb-2",
+            ledgeTop && "mx-3",
+            layoutClassName
+          )}
+        >
+          {children}
+        </ul>
+      </div>
+      {ledge && !ledgeTop && <Ledge />}
     </section>
   )
 }

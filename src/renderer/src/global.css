@@ -141,3 +141,31 @@
     }
   }
 }
+
+.shelf-top {
+  background: linear-gradient(180deg, #f5f2ec 0%, #eae6df 75%, #ddd7cd 100%);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.92),
+    0 2px 4px rgb(174 168 156 / 0.35);
+}
+.shelf-front {
+  background: linear-gradient(180deg, #e2ddd4 0%, #d3cdc2 100%);
+  box-shadow:
+    0 14px 24px -6px rgb(98 93 86 / 0.36),
+    0 4px 8px -2px rgb(98 93 86 / 0.22),
+    inset 0 1px 1px rgb(255 255 255 / 0.6);
+}
+
+.dark .shelf-top {
+  background: linear-gradient(180deg, #2d2925 0%, #23201d 75%, #1b1916 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgb(255 255 255 / 0.14),
+    0 2px 6px rgb(0 0 0 / 0.6);
+}
+.dark .shelf-front {
+  background: linear-gradient(180deg, #221f1c 0%, #151311 100%);
+  box-shadow:
+    0 16px 28px -4px rgb(0 0 0 / 0.8),
+    0 6px 12px -2px rgb(0 0 0 / 0.65),
+    inset 0 1px 1px rgb(255 255 255 / 0.08);
+}
