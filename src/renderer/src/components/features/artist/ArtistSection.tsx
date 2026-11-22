@@ -25,14 +25,19 @@ function SeeAllLink({ section }: { section: ArtistSectionData }) {
 }
 
 function ArtistSection({ section }: { section: ArtistSectionData }) {
+  const onShelf = section.items.some(
+    (i) => i.kind === "album" || i.kind === "playlist" || i.kind === "video"
+  )
+
   return (
     <Shelf
       title={section.title}
       action={<SeeAllLink section={section} />}
-      layoutClassName="flex gap-2"
+      layoutClassName={onShelf ? "flex gap-2 pt-2 pr-4" : "flex gap-2"}
+      ledgeTop={onShelf ? "9.375rem" : undefined}
     >
       {section.items.map((item, i) => (
-        <ArtistCard key={`${i}:${item.title}`} item={item} />
+        <ArtistCard key={`${i}:${item.title}`} item={item} shelved={onShelf} />
       ))}
     </Shelf>
   )
