@@ -45,11 +45,11 @@ function useScrollEdges() {
   return { ref, update, scrollBy, ...edges }
 }
 
-function Ledge({ className, style }: { className?: string; style?: CSSProperties }) {
+export function Ledge({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <div aria-hidden style={style} className={cn("pointer-events-none relative", className)}>
-      <div className="shelf-top mx-1 h-3 rounded-t-md" />
-      <div className="shelf-front h-4 rounded-b-lg" />
+      <div className="shelf-top mx-0.5 h-3 rounded-t-sm" />
+      <div className="shelf-front h-4 rounded-b-md" />
     </div>
   )
 }

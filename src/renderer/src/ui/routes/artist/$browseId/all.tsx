@@ -1,4 +1,6 @@
 import ArtistCard from "@renderer/components/features/artist/ArtistCard"
+import { CARD_LEDGE_TOP, CARD_WIDTH } from "@renderer/components/features/artist/card-geometry"
+import ShelfGrid from "@renderer/components/features/shelf/ShelfGrid"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -51,11 +53,11 @@ function ArtistAllPage() {
       {data && (
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
           {title && <h1 className="m-0 px-2 text-3xl font-black">{title}</h1>}
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          <ShelfGrid itemWidth={CARD_WIDTH} ledgeTop={CARD_LEDGE_TOP}>
             {data.items.map((item, i) => (
-              <ArtistCard key={`${i}:${item.title}`} item={item} />
+              <ArtistCard key={`${i}:${item.title}`} item={item} shelved />
             ))}
-          </ul>
+          </ShelfGrid>
         </div>
       )}
     </div>
