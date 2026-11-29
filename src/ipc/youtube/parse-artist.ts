@@ -24,6 +24,7 @@ export type ArtistItem =
       browseId: string
       /** What the card's play button plays. */
       play: PlaylistTarget | null
+      shuffle: PlaylistTarget | null
     })
   | (ItemBase & { kind: "artist"; browseId: string })
   | (ItemBase & { kind: "video"; videoId: string; musicVideoType?: string })
@@ -82,6 +83,31 @@ const parseHeader = (header: Json): ArtistHeader => ({
   )
 })
 
+// Most cards link a whole playlist; some link its first video instead.
+const playTarget = (card: Json): PlaylistTarget | null => {
+  const endpoint = at(
+    card,
+    "thumbnailOverlay",
+    "musicItemThumbnailOverlayRenderer",
+    "content",
+    "musicPlayButtonRenderer",
+    "playNavigationEndpoint"
+  )
+  return playlistTarget(at(endpoint, "watchPlaylistEndpoint") ?? at(endpoint, "watchEndpoint"))
+}
+
+const shuffleTarget = (card: Json): PlaylistTarget | null => {
+  const item = list(at(card, "menu", "menuRenderer", "items"))
+    .map((entry) => at(entry, "menuNavigationItemRenderer"))
+    .find((entry) => at(entry, "icon", "iconType") === "MUSIC_SHUFFLE")
+  const target = playlistTarget(
+    at(item, "navigationEndpoint", "watchPlaylistEndpoint") ??
+      at(item, "navigationEndpoint", "watchEndpoint")
+  )
+  // Without params it would play in order.
+  return target?.params ? target : null
+}
+
 const unknownCard = (base: ItemBase): ArtistItem | null =>
   base.title ? { ...base, kind: "unknown" } : null
 
@@ -139,17 +165,8 @@ export const parseCard = (card: Json): ArtistItem | null => {
     ...base,
     kind,
     browseId,
-    play: playlistTarget(
-      at(
-        card,
-        "thumbnailOverlay",
-        "musicItemThumbnailOverlayRenderer",
-        "content",
-        "musicPlayButtonRenderer",
-        "playNavigationEndpoint",
-        "watchPlaylistEndpoint"
-      )
-    )
+    play: playTarget(card),
+    shuffle: shuffleTarget(card)
   }
 }
 
