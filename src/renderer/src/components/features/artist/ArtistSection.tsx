@@ -1,5 +1,6 @@
 import type { ArtistSection as ArtistSectionData } from "@ipc/youtube/parse-artist"
 import ArtistCard from "@renderer/components/features/artist/ArtistCard"
+import { CARD_LEDGE_TOP } from "@renderer/components/features/artist/card-geometry"
 import Shelf from "@renderer/components/features/shelf/Shelf"
 import { Link } from "@tanstack/react-router"
 
@@ -34,7 +35,7 @@ function ArtistSection({ section }: { section: ArtistSectionData }) {
       title={section.title}
       action={<SeeAllLink section={section} />}
       layoutClassName={onShelf ? "flex gap-2 pt-2 pr-4" : "flex gap-2"}
-      ledgeTop={onShelf ? "9.375rem" : undefined}
+      ledgeTop={onShelf ? CARD_LEDGE_TOP : undefined}
     >
       {section.items.map((item, i) => (
         <ArtistCard key={`${i}:${item.title}`} item={item} shelved={onShelf} />

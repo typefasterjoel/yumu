@@ -32,10 +32,8 @@ function ArtistCard({ item, shelved = false }: { item: ArtistItem; shelved?: boo
       <Wrapper
         {...(item.kind === "unknown" ? {} : { type: "button" as const, onClick: open })}
         className={cn(
-          "group/card flex w-full flex-col gap-2 rounded p-2 text-left transition-all",
-          item.kind === "unknown"
-            ? "opacity-70"
-            : !isCase && item.kind !== "video" && "hover:bg-muted"
+          "group/card flex w-full flex-col gap-2 rounded p-2 text-left",
+          item.kind === "unknown" && "opacity-70"
         )}
       >
         {item.thumbnail &&
@@ -54,7 +52,10 @@ function ArtistCard({ item, shelved = false }: { item: ArtistItem; shelved?: boo
               alt=""
               className={cn(
                 "aspect-square w-full object-cover",
-                item.kind === "artist" ? "rounded-3xl" : "rounded"
+                item.kind === "artist"
+                  ? "rounded-3xl transition-transform duration-240 ease-[cubic-bezier(0.2,0,0,1)] group-hover/card:-translate-y-1.5 group-focus-visible/card:-translate-y-1.5 motion-reduce:transition-none"
+                  : "rounded",
+                item.kind === "artist" && shelved && "relative -top-2"
               )}
             />
           ))}
