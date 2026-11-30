@@ -1,15 +1,10 @@
+import BackBadge from "@renderer/components/features/navigation/BackBadge"
 import CollectionHeader from "@renderer/components/features/browse/CollectionHeader"
 import TrackRow from "@renderer/components/features/browse/TrackRow"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList
-} from "@renderer/components/ui/breadcrumb"
 import { Button } from "@renderer/components/ui/button"
 import { useBrowse } from "@renderer/queries/browse"
-import { createFileRoute, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, Disc3Icon } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
+import { Disc3Icon } from "lucide-react"
 
 export const Route = createFileRoute("/browse/$browseId/")({
   component: BrowsePage
@@ -18,7 +13,6 @@ export const Route = createFileRoute("/browse/$browseId/")({
 // Album and playlist page.
 function BrowsePage() {
   const { browseId } = Route.useParams()
-  const router = useRouter()
   const { data, error, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useBrowse(browseId)
 
@@ -30,21 +24,8 @@ function BrowsePage() {
           <span className="sr-only">Loading…</span>
         </div>
       )}
-      <div className="bg-card p-2">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink
-                className="inline-flex cursor-pointer items-center gap-1"
-                onClick={() => router.history.back()}
-              >
-                <ArrowLeft className="size-4" /> Back
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      {error && <p className="text-destructive text-sm">{error.message}</p>}
+      <BackBadge className="absolute top-4 left-4 z-20" />
+      {error && <p className="text-destructive px-4 pt-16 text-sm">{error.message}</p>}
       {data && (
         <div className="flex overflow-hidden">
           <CollectionHeader header={data.header} />
