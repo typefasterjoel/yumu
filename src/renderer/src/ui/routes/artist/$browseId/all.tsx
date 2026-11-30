@@ -1,15 +1,10 @@
 import ArtistCard from "@renderer/components/features/artist/ArtistCard"
 import { CARD_LEDGE_TOP, CARD_WIDTH } from "@renderer/components/features/artist/card-geometry"
+import BackBadge from "@renderer/components/features/navigation/BackBadge"
 import ShelfGrid from "@renderer/components/features/shelf/ShelfGrid"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList
-} from "@renderer/components/ui/breadcrumb"
 import { useArtistGrid } from "@renderer/queries/artist"
-import { createFileRoute, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, Disc3Icon } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
+import { Disc3Icon } from "lucide-react"
 
 export const Route = createFileRoute("/artist/$browseId/all")({
   // `params` is what tells YouTube Music which list this is (albums or singles).
@@ -24,7 +19,6 @@ export const Route = createFileRoute("/artist/$browseId/all")({
 function ArtistAllPage() {
   const { browseId } = Route.useParams()
   const { params, title } = Route.useSearch()
-  const router = useRouter()
   const { data, error, isPending } = useArtistGrid(browseId, params)
 
   return (
@@ -35,24 +29,13 @@ function ArtistAllPage() {
           <span className="sr-only">Loading…</span>
         </div>
       )}
-      <div className="bg-card p-2">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink
-                className="inline-flex cursor-pointer items-center gap-1"
-                onClick={() => router.history.back()}
-              >
-                <ArrowLeft className="size-4" /> Back
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+      <div className="flex items-center gap-4 px-4 pt-4 pb-2">
+        <BackBadge className="relative z-20 shrink-0" />
+        {title && <h1 className="m-0 min-w-0 truncate text-3xl font-black">{title}</h1>}
       </div>
-      {error && <p className="text-destructive text-sm">{error.message}</p>}
+      {error && <p className="text-destructive px-4 text-sm">{error.message}</p>}
       {data && (
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-          {title && <h1 className="m-0 px-2 text-3xl font-black">{title}</h1>}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pt-2">
           <ShelfGrid itemWidth={CARD_WIDTH} ledgeTop={CARD_LEDGE_TOP}>
             {data.items.map((item, i) => (
               <ArtistCard key={`${i}:${item.title}`} item={item} shelved />

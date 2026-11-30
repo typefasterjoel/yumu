@@ -1,12 +1,8 @@
-import { createMemoryHistory, createRouter } from "@tanstack/react-router"
+import { history } from "@renderer/ui/history"
+import { createRouter } from "@tanstack/react-router"
 import { routeTree } from "./routeTree.gen"
 
-// Memory history: the app is loaded from file:// in production and has no address bar, so the
-// URL is only an internal way to describe where the user is. It resets on every launch.
-export const router = createRouter({
-  routeTree,
-  history: createMemoryHistory({ initialEntries: ["/"] })
-})
+export const router = createRouter({ routeTree, history })
 
 declare module "@tanstack/react-router" {
   interface Register {

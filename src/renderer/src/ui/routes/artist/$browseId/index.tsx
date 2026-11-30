@@ -1,15 +1,10 @@
 import ArtistHeader from "@renderer/components/features/artist/ArtistHeader"
 import ArtistSection from "@renderer/components/features/artist/ArtistSection"
 import TrackRow from "@renderer/components/features/browse/TrackRow"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList
-} from "@renderer/components/ui/breadcrumb"
+import BackBadge from "@renderer/components/features/navigation/BackBadge"
 import { useArtist } from "@renderer/queries/artist"
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, Disc3Icon } from "lucide-react"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { Disc3Icon } from "lucide-react"
 
 export const Route = createFileRoute("/artist/$browseId/")({
   component: ArtistPage
@@ -17,7 +12,6 @@ export const Route = createFileRoute("/artist/$browseId/")({
 
 function ArtistPage() {
   const { browseId } = Route.useParams()
-  const router = useRouter()
   const { data, error, isPending } = useArtist(browseId)
 
   return (
@@ -28,21 +22,8 @@ function ArtistPage() {
           <span className="sr-only">Loading…</span>
         </div>
       )}
-      <div className="bg-card p-2">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink
-                className="inline-flex cursor-pointer items-center gap-1"
-                onClick={() => router.history.back()}
-              >
-                <ArrowLeft className="size-4" /> Back
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      {error && <p className="text-destructive text-sm">{error.message}</p>}
+      <BackBadge className="absolute top-4 left-4 z-20" />
+      {error && <p className="text-destructive px-4 pt-16 text-sm">{error.message}</p>}
       {data && (
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
           <ArtistHeader header={data.header} />
