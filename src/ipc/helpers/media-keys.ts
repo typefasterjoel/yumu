@@ -13,6 +13,12 @@ export function registerMediaKeys() {
     return
   }
 
+  // Dont' register media keys with linux as they get registered
+  // by chromium
+  if (process.platform === "linux") {
+    return
+  }
+
   if (process.platform === "darwin") {
     const trusted = systemPreferences.isTrustedAccessibilityClient(false)
     if (!trusted) {
