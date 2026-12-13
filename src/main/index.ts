@@ -59,7 +59,16 @@ function createWindow(): void {
   windowEventListeners(mainWindow)
 }
 
-app.commandLine.appendSwitch("disable-features", "MediaSessionService") // Disable MediaSessionService to prevent conflicts with media keys
+if (process.platform === "linux") {
+  // This is in case we're using something like X11 on linux and it
+  // handles shortcuts differently.
+  app.commandLine.appendSwitch(
+    "enable-features",
+    "MediaSessionService,HardwareMediaKeyHandling"
+  )
+} else {
+  app.commandLine.appendSwitch("disable-features", "MediaSessionService") // Disable MediaSessionService to prevent conflicts with media keys
+}
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
