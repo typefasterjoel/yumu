@@ -1,4 +1,9 @@
-import { LOCAL_AUDIO_DEVICE_KEY, LOCAL_DISCORD_SETTING, type AudioDevice } from "@ipc/types"
+import {
+  LOCAL_AUDIO_DEVICE_KEY,
+  LOCAL_DISCORD_SETTING,
+  LOCAL_LINUX_MEDIA_KEYS_SETTING,
+  type AudioDevice
+} from "@ipc/types"
 import { useUiStore } from "@ipc/stores/ui-store"
 import { Badge } from "@renderer/components/ui/badge"
 import { Button } from "@renderer/components/ui/button"
@@ -12,15 +17,22 @@ import {
   SelectValue
 } from "@renderer/components/ui/select"
 import { Switch } from "@renderer/components/ui/switch"
-import { HeadphonesIcon, Settings2Icon, SwatchBookIcon } from "lucide-react"
+import { HeadphonesIcon, KeyboardIcon, Settings2Icon, SwatchBookIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { LiaDiscord } from "react-icons/lia"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip"
+
+const isLinux = window.electron.process.platform === "linux"
 
 function Settings() {
   const [isDiscordEnabled, setIsDiscordEnabled] = useState(() => {
     return localStorage.getItem(LOCAL_DISCORD_SETTING) === "true"
   })
+  const [isLinuxMediaKeysEnabled, setIsLinuxMediaKeysEnabled] = useState(() => {
+    return localStorage.getItem(LOCAL_LINUX_MEDIA_KEYS_SETTING) === "true"
+  })
+  const [linuxMediaKeysPending, setLinuxMediaKeysPending] = useState(false)
+  const [linuxMediaKeysError, setLinuxMediaKeysError] = useState<string | null>(null)
   const isYumuUIEnabled = useUiStore((s) => s.customUiEnabled)
   const setCustomUiEnabled = useUiStore((s) => s.setCustomUiEnabled)
 
@@ -40,16 +52,18 @@ function Settings() {
   }, [])
 
   useEffect(() => {
+    let ignore = false
+
     const fetchAudioDevices = async () => {
       try {
         if (window.yumu) {
           const devices = await window.yumu.getAudioDevices()
 
-          updateAudioDevicesState(devices)
+          if (!ignore) updateAudioDevicesState(devices)
         }
       } catch (error) {
         console.error("Failed to fetch audio devices:", error)
-        updateAudioDevicesState([])
+        if (!ignore) updateAudioDevicesState([])
       }
     }
     fetchAudioDevices()
@@ -69,7 +83,27 @@ function Settings() {
     }
     enableDiscord()
 
+    const syncLinuxMediaKeys = async () => {
+      if (!isLinux || !window.yumu) return
+      const active = await window.yumu.getLinuxMediaKeysStatus()
+      const enabled = localStorage.getItem(LOCAL_LINUX_MEDIA_KEYS_SETTING) === "true"
+      if (enabled && !active) {
+        const result = await window.yumu.toggleLinuxMediaKeys(true)
+        if (ignore) return
+        if (!result.success) {
+          setIsLinuxMediaKeysEnabled(false)
+          if (result.canceled) {
+            localStorage.setItem(LOCAL_LINUX_MEDIA_KEYS_SETTING, "false")
+          } else if (result.error) {
+            setLinuxMediaKeysError(result.error)
+          }
+        }
+      }
+    }
+    syncLinuxMediaKeys()
+
     return () => {
+      ignore = true
       if (cleanupListener) {
         cleanupListener()
       }
@@ -81,6 +115,31 @@ function Settings() {
     localStorage.setItem(LOCAL_DISCORD_SETTING, String(checked))
     if (window.yumu) {
       window.yumu.toggleDiscordPresence(checked)
+    }
+  }
+
+  const handleToggleLinuxMediaKeys = async (checked: boolean) => {
+    if (!window.yumu) return
+    setLinuxMediaKeysError(null)
+    setLinuxMediaKeysPending(true)
+    try {
+      const result = await window.yumu.toggleLinuxMediaKeys(checked)
+      if (result.success) {
+        setIsLinuxMediaKeysEnabled(checked)
+        localStorage.setItem(LOCAL_LINUX_MEDIA_KEYS_SETTING, String(checked))
+      } else {
+        setIsLinuxMediaKeysEnabled(false)
+        localStorage.setItem(LOCAL_LINUX_MEDIA_KEYS_SETTING, "false")
+        if (!result.canceled && result.error) {
+          setLinuxMediaKeysError(result.error)
+        }
+      }
+    } catch (error) {
+      setIsLinuxMediaKeysEnabled(false)
+      localStorage.setItem(LOCAL_LINUX_MEDIA_KEYS_SETTING, "false")
+      setLinuxMediaKeysError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setLinuxMediaKeysPending(false)
     }
   }
 
@@ -163,6 +222,32 @@ function Settings() {
               <Label htmlFor="discord-rich-presence">Enable Discord Rich Presence</Label>
             </div>
           </div>
+          {isLinux && (
+            <div className="flex flex-col gap-2 pb-4">
+              <div className="flex flex-col">
+                <h4 className="flex items-center gap-2 font-medium">
+                  <KeyboardIcon className="size-4" />
+                  Dedicated Media Keys
+                </h4>
+                <h5 className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                  Route the media keys to go straight to Yumu via <strong>Global Shortcuts</strong>.
+                  Unbind the keys first from the <strong>Media Controller</strong>
+                </h5>
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                <Switch
+                  id="linux-media-keys"
+                  checked={isLinuxMediaKeysEnabled}
+                  disabled={linuxMediaKeysPending}
+                  onCheckedChange={handleToggleLinuxMediaKeys}
+                />
+                <Label htmlFor="linux-media-keys">Always capture media keys</Label>
+              </div>
+              {linuxMediaKeysError && (
+                <p className="text-destructive text-xs">{linuxMediaKeysError}</p>
+              )}
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <div className="flex flex-col">
               <h4 className="flex items-center gap-2 font-medium">

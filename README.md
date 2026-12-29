@@ -18,6 +18,17 @@ The macOS build isn't signed with an Apple Developer certificate, so Gatekeeper 
 xattr -cr /Applications/Yumu.app
 ```
 
+## Linux
+
+By default, Yumu uses MPRIS so media keys and panel/lockscreen Now Playing controls work out of the box.
+
+Because Linux desktop environments route MPRIS media keys to whichever player was active last, playing a video in a browser tab can take them over. To make hardware media keys always control Yumu instead:
+
+1. Unbind **Play/Pause**, **Next**, and **Previous** from your desktop environment's built-in **Media Controller** (for example, in KDE **System Settings → Keyboard → Shortcuts → Media Controller**).
+2. Open Yumu's **Settings** and turn on **Dedicated Media Keys → Always capture media keys**, then confirm the desktop shortcut prompt.
+
+Yumu keeps MPRIS active alongside dedicated media keys so lockscreen and panel Now Playing controls continue working.
+
 ## For Development
 
 If you wish you contribute to the development of this application, you can pull the repo and install it on your machine by running `pnpm install` to run use the command `pnpm dev`.
