@@ -3,4 +3,6 @@ allowBuilds:
   electron-winstaller: true
   esbuild: true
   phantomjs-prebuilt: false
-  usocket: false
+
+overrides:
+  "usocket:optional": "-"
