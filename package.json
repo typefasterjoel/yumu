@@ -1,7 +1,7 @@
 {
   "name": "yumu",
   "desktopName": "com.yumu.app.desktop",
-  "version": "1.1.0-alpha.3",
+  "version": "1.1.0-alpha.4",
   "description": "Unofficial Youtube Music Desktop Application",
   "main": "./out/main/index.js",
   "author": "typefasterjoel",
