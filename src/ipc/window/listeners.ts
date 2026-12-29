@@ -1,5 +1,6 @@
 import { albumArtListeners } from "@ipc/helpers/album-art"
 import { discordListeners } from "@ipc/helpers/discord"
+import { mediaKeysListeners } from "@ipc/helpers/media-keys"
 import { CLOSE_WINDOW, MAX_WINDOW, MIN_WINDOW, YOUTUBE_PRELOAD_SCRIPT } from "@ipc/types"
 import { audioEventListeners } from "@ipc/window/audio"
 import { app, ipcMain, systemPreferences, type BrowserWindow } from "electron"
@@ -44,6 +45,9 @@ export function windowEventListeners(mainWindow: BrowserWindow) {
 
   // Album art
   albumArtListeners()
+
+  // Media keys
+  mediaKeysListeners()
 
   // macOS accessibility
   ipcMain.handle("request-mac-accessibility-warning-dialog", () => {

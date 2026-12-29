@@ -35,6 +35,10 @@ function createWindow(): void {
   setAudioMainWindow(mainWindow)
   setMediaKeysMainWindow(mainWindow)
 
+  mainWindow.on("closed", () => {
+    setMediaKeysMainWindow(null)
+  })
+
   mainWindow.on("ready-to-show", () => {
     mainWindow.show()
     if (is.dev) {
@@ -59,15 +63,23 @@ function createWindow(): void {
   windowEventListeners(mainWindow)
 }
 
+function appendFeatureSwitch(
+  flag: "enable-features" | "disable-features",
+  features: string[]
+): void {
+  const existing = app.commandLine
+    .getSwitchValue(flag)
+    .split(",")
+    .map((feature) => feature.trim())
+    .filter(Boolean)
+  app.commandLine.appendSwitch(flag, Array.from(new Set([...existing, ...features])).join(","))
+}
+
 if (process.platform === "linux") {
-  // This is in case we're using something like X11 on linux and it
-  // handles shortcuts differently.
-  app.commandLine.appendSwitch(
-    "enable-features",
-    "MediaSessionService,HardwareMediaKeyHandling"
-  )
+  app.setDesktopName("com.yumu.app.desktop")
+  appendFeatureSwitch("enable-features", ["MediaSessionService", "HardwareMediaKeyHandling"])
 } else {
-  app.commandLine.appendSwitch("disable-features", "MediaSessionService") // Disable MediaSessionService to prevent conflicts with media keys
+  appendFeatureSwitch("disable-features", ["MediaSessionService"])
 }
 
 // This method will be called when Electron has finished
@@ -100,11 +112,14 @@ app.whenReady().then(() => {
   createWindow()
 })
 
+app.on("will-quit", () => {
+  unregisterMediaKeys()
+})
+
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
 app.on("window-all-closed", () => {
-  unregisterMediaKeys()
   app.quit()
 })
 

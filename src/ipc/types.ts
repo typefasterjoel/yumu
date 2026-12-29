@@ -31,6 +31,15 @@ export const MEDIA_PLAY_PAUSE = "media:play-pause"
 export const MEDIA_NEXT_TRACK = "media:next-track"
 export const MEDIA_PREVIOUS_TRACK = "media:previous-track"
 export const MEDIA_STOP = "media:stop"
+export const LOCAL_LINUX_MEDIA_KEYS_SETTING = "linuxMediaKeysEnabled"
+export const TOGGLE_LINUX_MEDIA_KEYS = "media:toggle-linux-portal"
+export const GET_LINUX_MEDIA_KEYS_STATUS = "media:get-linux-portal-status"
+
+export type LinuxMediaKeysToggleResult = {
+  success: boolean
+  canceled?: boolean
+  error?: string
+}
 
 export type SongInfo = {
   title: string

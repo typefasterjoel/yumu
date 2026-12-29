@@ -56,20 +56,28 @@ function YouTubeView() {
       webview.send(SET_AUDIO_DEVICE, deviceId)
     }
 
+    const sendMediaEvent = (channel: string) => {
+      try {
+        webview.send(channel)
+      } catch (error) {
+        console.warn("Media key event dropped before webview finished loading:", channel, error)
+      }
+    }
+
     const handleMediaPlayPause = () => {
-      webview.send(MEDIA_PLAY_PAUSE)
+      sendMediaEvent(MEDIA_PLAY_PAUSE)
     }
 
     const handleMediaNext = () => {
-      webview.send(MEDIA_NEXT_TRACK)
+      sendMediaEvent(MEDIA_NEXT_TRACK)
     }
 
     const handleMediaPrevious = () => {
-      webview.send(MEDIA_PREVIOUS_TRACK)
+      sendMediaEvent(MEDIA_PREVIOUS_TRACK)
     }
 
     const handleMediaStop = () => {
-      webview.send(MEDIA_STOP)
+      sendMediaEvent(MEDIA_STOP)
     }
 
     webview.addEventListener("did-finish-load", handleLoad)

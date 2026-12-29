@@ -1,10 +1,27 @@
-import { BrowserWindow, globalShortcut, systemPreferences } from "electron"
-import { MEDIA_PLAY_PAUSE, MEDIA_NEXT_TRACK, MEDIA_PREVIOUS_TRACK } from "@ipc/types"
+import { BrowserWindow, globalShortcut, ipcMain, systemPreferences } from "electron"
+import {
+  GET_LINUX_MEDIA_KEYS_STATUS,
+  MEDIA_NEXT_TRACK,
+  MEDIA_PLAY_PAUSE,
+  MEDIA_PREVIOUS_TRACK,
+  TOGGLE_LINUX_MEDIA_KEYS,
+  type LinuxMediaKeysToggleResult
+} from "@ipc/types"
+import {
+  isLinuxPortalShortcutsActive,
+  registerLinuxPortalShortcuts,
+  unregisterLinuxPortalShortcuts
+} from "@ipc/helpers/linux-portal-shortcuts"
 
 let mainWindow: BrowserWindow | null = null
 
-export function setMediaKeysMainWindow(window: BrowserWindow) {
+export function setMediaKeysMainWindow(window: BrowserWindow | null) {
   mainWindow = window
+}
+
+function sendMediaEventToWindow(event: string) {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+  mainWindow.webContents.send(event)
 }
 
 export function registerMediaKeys() {
@@ -13,8 +30,6 @@ export function registerMediaKeys() {
     return
   }
 
-  // Dont' register media keys with linux as they get registered
-  // by chromium
   if (process.platform === "linux") {
     return
   }
@@ -27,7 +42,6 @@ export function registerMediaKeys() {
     }
   }
 
-  // Register global shortcuts for media keys
   const shortcuts = [
     {
       accelerator: "MediaPlayPause",
@@ -49,9 +63,13 @@ export function registerMediaKeys() {
   let registeredCount = 0
 
   shortcuts.forEach(({ accelerator, event }) => {
+    if (globalShortcut.isRegistered(accelerator)) {
+      registeredCount++
+      return
+    }
+
     const success = globalShortcut.register(accelerator, () => {
-      // Send the media key event to the renderer process
-      mainWindow?.webContents.send(event)
+      sendMediaEventToWindow(event)
     })
 
     if (success) {
@@ -62,7 +80,30 @@ export function registerMediaKeys() {
   console.log(`Media keys registered: ${registeredCount}/${shortcuts.length}`)
 }
 
+export function mediaKeysListeners() {
+  ipcMain.handle(
+    TOGGLE_LINUX_MEDIA_KEYS,
+    async (_, enabled: boolean): Promise<LinuxMediaKeysToggleResult> => {
+      if (process.platform !== "linux") {
+        return { success: false, error: "Only supported on Linux" }
+      }
+
+      if (enabled) {
+        return registerLinuxPortalShortcuts(sendMediaEventToWindow)
+      }
+
+      await unregisterLinuxPortalShortcuts()
+      return { success: true }
+    }
+  )
+
+  ipcMain.handle(GET_LINUX_MEDIA_KEYS_STATUS, () => {
+    return isLinuxPortalShortcutsActive()
+  })
+}
+
 export function unregisterMediaKeys() {
   globalShortcut.unregisterAll()
+  void unregisterLinuxPortalShortcuts()
   console.log("All media keys unregistered")
 }

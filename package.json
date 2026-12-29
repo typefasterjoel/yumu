@@ -1,5 +1,6 @@
 {
   "name": "yumu",
+  "desktopName": "com.yumu.app.desktop",
   "version": "1.1.0-alpha.3",
   "description": "Unofficial Youtube Music Desktop Application",
   "main": "./out/main/index.js",
@@ -34,6 +35,7 @@
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.4.0",
+    "dbus-next": "^0.10.2",
     "electron-updater": "^6.8.9",
     "lucide-react": "^1.17.0",
     "motion": "^14.11.1",
