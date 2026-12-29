@@ -40,8 +40,9 @@ linux:
     - AppImage
     - deb
   maintainer: typefasterjoel.com
-  category: Music
+  category: AudioVideo;Music
   icon: build/icons/icon.png
+  syncDesktopName: true
 appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
